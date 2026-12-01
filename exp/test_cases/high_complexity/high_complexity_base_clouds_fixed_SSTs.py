@@ -21,7 +21,7 @@ cb= SocratesCodeBase.from_directory(GFDL_BASE)
 # create an Experiment object to handle the configuration of model parameters
 # and output diagnostics
 
-exp = Experiment('base_set-up_clouds_fixed_SSTs', codebase=cb)
+exp = Experiment('base_clouds_fixed_SSTs', codebase=cb)
 exp.clear_rundir()
 
 do_simple_global_value = False
