@@ -106,7 +106,6 @@ def create_time_arr(num_years,is_climatology,time_spacing):
 
     return time_arr,day_number,ntime,time_units,time_bounds
 
-
 def output_multiple_variables_to_file(data_dict,lats,lons,latbs,lonbs,p_full,p_half,time_arr,time_units,file_name,variable_name,number_dict,time_bounds=None, on_half_levels=False):
     """Default is to accept multiple data variables to put in the file.
     Input format in data_dict = {variable_name:variable_array}.
@@ -226,8 +225,7 @@ def output_multiple_variables_to_file(data_dict,lats,lons,latbs,lonbs,p_full,p_h
         dims_list.remove('time')
 
     # pdb.set_trace()
-    output_array_netcdf = output_file.createVariable(variable_name,'f4', tuple(dims_list))
-    print(output_array_netcdf)
+    #output_array_netcdf = output_file.createVariable(variable_name,'f4', tuple(dims_list)) # EDITED OUT AS CAUSING ISSUES
 
     latitudes[:] = lats
     longitudes[:] = lons
@@ -243,7 +241,6 @@ def output_multiple_variables_to_file(data_dict,lats,lons,latbs,lonbs,p_full,p_h
 
     if add_time:
         if type(time_arr[0])!=np.float64 and type(time_arr[0])!=np.int64 :
-            print('hi')
             times[:]     = date2num(time_arr,units='days since 0001-01-01 00:00:00.0',calendar='360_day')
         else:
             times[:]     = time_arr
