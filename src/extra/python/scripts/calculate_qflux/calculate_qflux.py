@@ -321,10 +321,11 @@ if __name__ == "__main__":
 
     land_file='/input/era-spectral7_T42_64x128.out.nc'
     exp_name=args.EXP2 #Folder within the data directory where the files can be found - CHANGE
+    print(exp_name)
 #   ice_file_name=args.datadir+'annual_mean_ice_albedo_change_test_mk2_4320_dt_rad_4/'+'run360/'+'atmos_monthly.nc'
     ice_file_name = None
     ignore_ice=True
-    output_file_name=args.EXP2+'_ice_temps' # CHANGE?
+    output_file_name=args.EXP2+'_ice_temps' # CHANGED
     # ^^ Proposed name of your output qflux file. Will also be qflux field name in q-flux netcdf file as the fortran assumes file-name = field name. 
     # No need to add '.nc' or any file paths in this variable as otherwise they will end up in the field name too. Output file will be stored in the same directory as this script.
 
@@ -356,7 +357,11 @@ if __name__ == "__main__":
     
     dataset_to_save, label, output_dict = qflux_calc(dataset_new, model_params, output_file_name, ice_file_name, groupby_name=time_divisions_of_qflux_to_be_calculated, ignore_ice_for_calculation=ignore_ice)
 
-    # Added following lines to replace: io.output_nc_file(dataset_to_save, label, model_params, output_dict)
+    io.output_nc_file(dataset_to_save, label, model_params, output_dict)
+
+    """
+    # Wrote following lines to replace line above but the file being created doesn't seem to work with Isca runs :( 
+    # Think I managed to fix the issue going on in create_timeseries that now makes this redundant:
     # create times
     import create_timeseries as cts
     from netCDF4 import date2num
@@ -372,8 +377,12 @@ if __name__ == "__main__":
         num_years=output_dict['num_years']
     time_arr,day_number,ntime,time_units,time_bounds=cts.create_time_arr(num_years,is_climatology,output_dict['time_spacing_days'])
     times = date2num(time_arr,units='days since 0001-01-01 00:00:00.0',calendar='360_day')
-
+    times = np.array(times, dtype=float)
+    times_xr = xarray.DataArray(times, dims='time', attrs=dict(units=time_units, calendar='THIRTY_DAY_MONTHS', calendar_type='THIRTY_DAY_MONTHS', cartesian_axis='T', bounds='time_bounds'))
+    time_bounds_xr = xarray.DataArray(time_bounds, attrs=dict(units=time_units, long_name='time axis boundaries')).rename({'dim_0':'time', 'dim_1':'nv'}).assign_coords({'time':times_xr, 'nv':dataset_to_save.nv}).to_dataset(name='time_bounds')
     # create dataset and save
-    ds = dataset_to_save[label].to_dataset().rename({'months_ax':'time', label:output_file_name}).assign_coords({'time':times})
-    ds.to_netcdf(output_file_name+'.nc')
-
+    qfluxes_xr = dataset_to_save[label].to_dataset().rename({'months_ax':'time', label:output_file_name}).assign_coords({'time':times_xr, 'latb':dataset_to_save.latb, 'lonb':dataset_to_save.lonb})
+    ds = xarray.merge([time_bounds_xr, qfluxes_xr]) 
+    ds.to_netcdf(output_file_name+'.nc', format='NETCDF3_CLASSIC')
+    print('file made')
+    """
